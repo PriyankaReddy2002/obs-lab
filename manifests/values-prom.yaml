@@ -1,0 +1,7 @@
+grafana:
+  adminPassword: "ChangeMeInProd123!"
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false

@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sre-lab-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus
+spec:
+  groups:
+    - name: kubernetes-workloads
+      rules:
+        - alert: DemoPodNotReady
+          expr: kube_pod_status_ready{namespace="demo-app",condition="true"} == 0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod {{ $labels.pod }} in demo-app is not Ready"
+        - alert: DemoDeploymentReplicasMismatch
+          expr: |
+            kube_deployment_spec_replicas{namespace="demo-app"}
+            !=
+            kube_deployment_status_replicas_available{namespace="demo-app"}
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Deployment {{ $labels.deployment }} has unavailable replicas"
